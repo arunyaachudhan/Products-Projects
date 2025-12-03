@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contract Management System - CMS</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+    
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1><i class="fas fa-building"></i> Contract Management System</h1>
+                <p>Please login to access the system</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Main Application -->
+    <div id="appContainer" class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1><i class="fas fa-building"></i> FPL-ES</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="#" onclick="showSection(event, 'dashboard')" class="nav-link active">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" onclick="showSection(event, 'contracts')" class="nav-link">
+                    <i class="fas fa-file-contract"></i> Contracts
+                </a>
+                <a href="#" onclick="showSection(event, 'vendors')" class="nav-link">
+                    <i class="fas fa-users"></i> Vendors
+                </a>
+                <a href="#" onclick="showSection(event, 'tasks')" class="nav-link">
+                    <i class="fas fa-tasks"></i> Tasks
+                </a>
+            </div>
+            <div class="business-unit-selector">
+                <label for="businessUnitSelect">Business Unit</label>
+                <select id="businessUnitSelect"></select>
+            </div>
+            <div class="user-info">
+                <span id="currentUser">Admin User</span>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="section-header">
+                    <h2>Dashboard Overview</h2>
+                    <button class="btn-primary" onclick="refreshDashboard()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-file-contract"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="contract-count">0</h3>
+                            <p>Total Contracts</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="vendor-count">0</h3>
+                            <p>Active Vendors</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="task-count">0</h3>
+                            <p>Active Tasks</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="issue-count">0</h3>
+                            <p>Open Issues</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-table-container">
+                    <h3 style="padding: 1rem; margin: 0; background: #34495e; color: white;">Recent Activity</h3>
+                    <div id="recent-activity" style="padding: 1rem;">
+                        <p style="color: #666; font-style: italic;">No recent activity to display</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contracts Section -->
+            <section id="contracts" class="content-section">
+                <div class="section-header">
+                    <h2>Contracts</h2>
+                    <div class="header-actions">
+                        <div class="summary-cards">
+                            <div class="summary-card">
+                                <div class="summary-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="summary-content">
+                                    <div class="summary-number" id="active-contracts-count">0</div>
+                                    <div class="summary-label">Active Contracts</div>
+                                </div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="summary-content">
+                                    <div class="summary-number" id="pending-contracts-count">0</div>
+                                    <div class="summary-label">Pending Contracts</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="showAddContractModal()">
+                            <i class="fas fa-plus"></i> Add Contract
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-filters">
+                    <input type="text" class="search-box" placeholder="Search contracts..." id="contractSearch" onkeyup="searchContracts()">
+                     <label for="contractStatusFilter" class="visually-hidden">Filter by Status</label>
+                    <select class="filter-select" id="contractStatusFilter" onchange="filterContracts()"  aria-label="Filter by Status">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                    <label for="contractVendorFilter" class="visually-hidden">Filter by Vendor</label>
+                    <select class="filter-select" id="contractVendorFilter" onchange="filterContracts()">
+                        <option value="">All Vendors</option>
+                    </select>
+                </div>
+
+                <div class="data-table-container">
+                    <div class="cards-container" id="contracts-cards-container">
+                        <!-- Dynamic contract cards will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Vendors Section -->
+            <section id="vendors" class="content-section">
+                <div class="section-header">
+                    <h2>Vendors</h2>
+                    <div class="header-actions">
+                        <div class="summary-cards">
+                            <div class="summary-card">
+                                <div class="summary-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="summary-content">
+                                    <div class="summary-number" id="active-vendors-count">0</div>
+                                    <div class="summary-label">Active Vendors</div>
+                                </div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="summary-content">
+                                    <div class="summary-number" id="pending-vendors-count">0</div>
+                                    <div class="summary-label">Pending Vendors</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="showAddVendorModal()">
+                            <i class="fas fa-plus"></i> Add Vendor
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-filters">
+                    <input type="text" class="search-box" placeholder="Search vendors..." id="vendorSearch" onkeyup="searchVendors()">
+                    <label for="vendorStatusFilter" class="visually-hidden">Filter by Status</label>
+
+                    <select class="filter-select" id="vendorStatusFilter" onchange="filterVendors()">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                    <label for="vendorCategoryFilter" class="visually-hidden">Filter by Vendor</label>
+
+                    <select class="filter-select" id="vendorCategoryFilter" onchange="filterVendors()">
+                        <option value="">All Categories</option>
+                        <option value="Software">Software</option>
+                        <option value="Hardware">Hardware</option>
+                        <option value="Professional Services">Professional Services</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Consulting">Consulting</option>
+                    </select>
+                </div>
+
+                <div class="data-table-container">
+                    <div class="cards-container" id="vendors-cards-container">
+                        <!-- Dynamic vendor cards will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks Section -->
+            <section id="tasks" class="content-section">
+                <div class="section-header">
+                    <h2>Task Management</h2>
+                    <button class="btn-primary" onclick="showAddTaskModal()">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                </div>
+
+                <div class="search-filters">
+                    <input type="text" class="search-box" placeholder="Search tasks..." id="taskSearch" onkeyup="searchTasks()">
+                    <label for="taskStatusFilter" class="visually-hidden">Filter by Status</label>
+
+                    <select class="filter-select" id="taskStatusFilter" onchange="filterTasks()">
+                        <option value="">All Statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="On Hold">On Hold</option>
+                    </select>
+                    <label for="taskPriorityFilter" class="visually-hidden">Filter by Vendor</label>
+
+                    <select class="filter-select" id="taskPriorityFilter" onchange="filterTasks()">
+                        <option value="">All Priorities</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+
+                <div class="data-table-container">
+                    <div class="cards-container" id="tasks-cards-container">
+                        <!-- Dynamic task cards will be loaded here -->
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modalContainer"></div>
+
+    <!-- Messages -->
+    <div id="messageContainer"></div>
+
+    <script src="js/app.js" defer></script>
+    <script src="js/contracts.js" defer></script>
+    <script src="js/vendors.js" defer></script>
+    <script src="js/tasks.js" defer></script>
+    <script src="js/contractMatrix.js" defer></script>
+</body>
+</html>
+
+
+
